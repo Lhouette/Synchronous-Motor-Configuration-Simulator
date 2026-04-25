@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중앙 레이아웃</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f5f7;
+      font-family: Arial, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 900px;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-size: 2rem;
+      color: #333;
+    }
+
+    .box {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 30px;
+      margin: 0 auto 30px;
+      max-width: 680px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .canvas-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 0 auto 30px;
+      max-width: 680px;
+    }
+
+    .canvas-card {
+      width: calc(50% - 10px);
+      min-width: 260px;
+      text-align: center;
+    }
+
+    .canvas-title {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      color: #444;
+      font-weight: 600;
+    }
+
+    .parameter-form {
+      display: grid;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .parameter-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .parameter-item label {
+      font-size: 0.95rem;
+      color: #333;
+      flex: 1 1 180px;
+    }
+
+    .parameter-item input {
+      width: 120px;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .parameter-note {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .description-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+    }
+
+    .formula-grid {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .formula-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 140px;
+      text-align: center;
+      font-family: 'Latin Modern Math', 'STIXGeneral', 'Times New Roman', serif;
+    }
+
+    .formula-label {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: #444;
+      font-weight: 600;
+    }
+
+    .formula-value {
+      font-size: 1.05rem;
+      color: #111;
+      white-space: nowrap;
+    }
+
+    .status-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: auto;
+      text-align: center;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-panel--error {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .status-panel--warning {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .status-panel--orange {
+      background: #ffedd5;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .status-panel--success {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .status-panel--info {
+      background: #eff6ff;
+      border-color: #bfdfff;
+      color: #1d4ed8;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Synchronous Motor Configuration Simulation</h1>
+
+    <div class="box">
+      <div class="description-grid">
+        <div id="errorBox" class="status-panel"></div>
+      </div>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <span class="formula-label">k<sub>p</sub></span>
+          <span id="kpValue" class="formula-value">k<sub>p</sub> = 0.0000</span>
+        </div>
+        x
+        <div class="formula-card">
+          <span class="formula-label">k<sub>d</sub></span>
+          <span id="kdValue" class="formula-value">k<sub>d</sub> = 0.0000</span>
+        </div>
+        =
+        <div class="formula-card">
+          <span class="formula-label">k<sub>wf</sub></span>
+          <span id="kwfValue" class="formula-value">k<sub>wf</sub> = 0.0000</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-row">
+      <div class="canvas-card">
+        <div class="canvas-title">Star of Slots</div>
+        <canvas id="leftCanvas" width="400" height="400"></canvas>
+      </div>
+      <div class="canvas-card">
+        <div class="canvas-title">Slots Windings</div>
+        <canvas id="rightCanvas" width="400" height="400"></canvas>
+      </div>
+    </div>
+
+    <div class="box">
+      <form class="parameter-form">
+        <div class="parameter-item">
+          <label for="Q">Number of Slots (Q)</label>
+          <input id="Q" name="Q" type="number" min="1" step="1" value="12" />
+        </div>
+        <div class="parameter-item">
+          <label for="p">Poles (p)</label>
+          <input id="p" name="p" type="number" min="2" step="2" value="10" />
+        </div>
+        <div class="parameter-item">
+          <label for="m">Phases (m)</label>
+          <input id="m" name="m" type="number" min="3" step="1" value="3" />
+        </div>
+        <div class="parameter-item">
+          <label for="y">Coil Pitch (y)</label>
+          <input id="y" name="y" type="number" min="1" step="1" value="1" />
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const QInput = document.getElementById('Q');
+    const pInput = document.getElementById('p');
+    const mInput = document.getElementById('m');
+    const yInput = document.getElementById('y');
+    const errorBox = document.getElementById('errorBox');
+    const kpValue = document.getElementById('kpValue');
+    const kdValue = document.getElementById('kdValue');
+    const kwfValue = document.getElementById('kwfValue');
+    const leftCanvas = document.getElementById('leftCanvas');
+    const leftCtx = leftCanvas.getContext('2d');
+    const rightCanvas = document.getElementById('rightCanvas');
+    const rightCtx = rightCanvas.getContext('2d');
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) {
+        const temp = b;
+        b = a % b;
+        a = temp;
+      }
+      return a;
+    }
+
+    function getPWMValue(t, Q, dutyCycle = 0.5) {
+      // PWM signal with period 1/Q and duty cycle
+      // Range: 0 to 1
+      const period = 1 / Q;
+      const normalizedTime = (t % period) / period; // 0 to 1 within one period
+      return normalizedTime < dutyCycle ? 1 : 0;
+    }
+
+    function normalizeValue(input, min, enforceEven = false) {
+      let value = Math.round(Number(input.value) || min);
+      if (value < min) value = min;
+      if (enforceEven && value % 2 !== 0) value += 1;
+      input.value = value;
+      return value;
+    }
+
+    function showError(message, type = '') {
+      errorBox.textContent = message;
+      errorBox.className = 'status-panel';
+      if (type === 'error') errorBox.classList.add('status-panel--error');
+      if (type === 'warning') errorBox.classList.add('status-panel--warning');
+      if (type === 'orange') errorBox.classList.add('status-panel--orange');
+    }
+
+    function formatNumber(value) {
+      return Number.isFinite(value) ? value.toFixed(4) : 'N/A';
+    }
+
+    function showSuccess() {
+      errorBox.textContent = '문제 없음.';
+      errorBox.className = 'status-panel status-panel--success';
+    }
+
+    function getRegionColor(index, m, s) {
+      const hueStep = 360 / m;
+      const hue = (index % m) * hueStep;
+      return `hsla(${hue}, ${s}%, 80%, 1)`;
+    }
+
+    function drawStarSlots(Q, p, m) {
+      const canvas = leftCanvas;
+      const ctx = leftCtx;
+      const width = canvas.width;
+      const height = canvas.height;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const maxRadius = (width+ height) * 0.7;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, width, height);
+
+      const useSimpleDivision = Math.floor(Q / m) <= 1;
+      const offset = useSimpleDivision
+        ? -Math.PI / (2 * m)
+        : (Math.floor(Q / m / gcd(Q, (p / 2))) % 2 == 0 ? -Math.PI / (Q / gcd(Q, (p / 2))) : -Math.PI / (Q / gcd(Q, (p / 2)))/2);
+      const regionCount = useSimpleDivision ? m : 2 * m;
+      const regionAngle = useSimpleDivision ? (2 * Math.PI / m) : (Math.PI / m);
+
+      // Fill regions
+      for (let region = 0; region < regionCount; region++) {
+        const startAngle = offset + region * regionAngle;
+        const endAngle = startAngle + regionAngle;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + Math.cos(startAngle) * maxRadius, centerY + Math.sin(startAngle) * maxRadius);
+        ctx.lineTo(centerX + Math.cos(endAngle) * maxRadius, centerY + Math.sin(endAngle) * maxRadius);
+        ctx.closePath();
+        ctx.fillStyle = getRegionColor(region, m, 80);
+        ctx.fill();
+      }
+
+      // Draw dashed lines
+      ctx.strokeStyle = '#888';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 6]);
+      if (useSimpleDivision) {
+        for (let lineIndex = 0; lineIndex < m; lineIndex++) {
+          const angle = offset + lineIndex * (2 * Math.PI / m);
+          const dx = Math.cos(angle);
+          const dy = Math.sin(angle);
+          ctx.beginPath();
+          ctx.moveTo(centerX, centerY);
+          ctx.lineTo(centerX + dx * maxRadius * 1.2, centerY + dy * maxRadius * 1.2);
+          ctx.stroke();
+        }
+      } else {
+        const lineLength = Math.max(width, height) * 1.2;
+        for (let lineIndex = 0; lineIndex < m; lineIndex++) {
+          const angle = offset + lineIndex * (Math.PI / m);
+          const dx = Math.cos(angle);
+          const dy = Math.sin(angle);
+          ctx.beginPath();
+          ctx.moveTo(centerX - dx * lineLength, centerY - dy * lineLength);
+          ctx.lineTo(centerX + dx * lineLength, centerY + dy * lineLength);
+          ctx.stroke();
+        }
+      }
+      ctx.setLineDash([]);
+
+      // Set font for slot labels
+      ctx.font = '14px Arial';
+      ctx.fillStyle = '#333';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Calculate angle step for slot labels
+      const angleStep = (Math.PI * p) / Q;
+      const maxTextWidth = Math.max(...Array.from({length: Q}, (_, i) => ctx.measureText((i + 1).toString()).width));
+
+      // Draw slots
+      for (let i = 0; i < Q; i++) {
+        const angle = i * angleStep;
+        var radius = Math.floor((i) / (Q / gcd(Q, (p / 2)))) * 30 + 60;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+        ctx.fillText((i + 1).toString(), x, y);
+      }
+    }
+
+    function drawSlotWinding(Q, p ,m, y) {
+      const canvas = rightCanvas;
+      const ctx = rightCtx;
+      const width = canvas.width;
+      const height = canvas.height;
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const minRadius = 150;
+      const maxRadius = 190;
+      const windingRadius = 170;
+
+      // Clear canvas with gray background
+      ctx.fillStyle = '#d3d3d3';
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw sawtooth circle based on PWM signal
+      const numPoints = 360; // One point per degree
+      
+      ctx.beginPath();
+      for (let i = 0; i <= numPoints; i++) {
+        // Normalize time from 0 to 1 (represents one PWM period)
+        const t = i / numPoints;
+        // Get PWM value (0 or 1)
+        const pwmValue = getPWMValue(t, Q, 0.5);
+        // Map PWM value to radius: PWM=1 -> maxRadius, PWM=0 -> minRadius
+        const radius = minRadius + pwmValue * (maxRadius - minRadius);
+        // Calculate angle
+        const angle = (i / numPoints) * 2 * Math.PI;
+        
+        const x = centerX + radius * Math.cos(angle - 3*Math.PI / Q/2);
+        const y = centerY + radius * Math.sin(angle - 3*Math.PI / Q/2);
+        
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.closePath();
+      
+      // Draw filled shape with white
+      ctx.fillStyle = 'rgba(255, 255, 255, 1)';
+      ctx.fill();
+      
+      // Draw outline
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      for (let i = 0; i <= Q; i++) {
+        const angle = (i / Q) * 2 * Math.PI;
+        var pos = i / Q * p / 2;
+        Math.floor(Q / m / gcd(Q, (p / 2))) % 2 == 0 ? pos += 1/(Q / gcd(Q, (p / 2)))/2 : pos += 1/(Q / gcd(Q, (p / 2)))/4;
+        pos = 2 * (pos % 1);
+        let dir = 0;
+        pos > 1 ? dir = -1 : dir = 1;
+        whatp = Math.floor(pos/(1/m));
+        ctx.beginPath();
+        ctx.moveTo(centerX + (windingRadius) * Math.cos(angle+2*Math.PI/Q*3/8 + (y-1)*2*Math.PI/Q), centerY + (windingRadius) * Math.sin(angle+2*Math.PI/Q*3/8+ (y-1)*2*Math.PI/Q));
+        ctx.lineTo(centerX + (windingRadius) * Math.cos(angle-2*Math.PI/Q*3/8), centerY + (windingRadius) * Math.sin(angle-2*Math.PI/Q*3/8));
+        ctx.closePath();
+        ctx.strokeStyle = getRegionColor(whatp, m, 100);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(centerX + (windingRadius) * Math.cos(angle+dir*2*Math.PI/Q*3/8 + (dir+1)*(y-1)*Math.PI/Q), centerY + (windingRadius) * Math.sin(angle+dir*2*Math.PI/Q*3/8 + (dir+1)*(y-1)*Math.PI/Q), 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(centerX + (windingRadius) * Math.cos(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.cos(angle+Math.PI/4), centerY + (windingRadius) * Math.sin(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.sin(angle+Math.PI/4));
+        ctx.lineTo(centerX + (windingRadius) * Math.cos(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.cos(angle-3*Math.PI/4), centerY + (windingRadius) * Math.sin(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.sin(angle-3*Math.PI/4));
+        ctx.moveTo(centerX + (windingRadius) * Math.cos(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.cos(angle-Math.PI/4), centerY + (windingRadius) * Math.sin(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.sin(angle-Math.PI/4));
+        ctx.lineTo(centerX + (windingRadius) * Math.cos(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.cos(angle+3*Math.PI/4), centerY + (windingRadius) * Math.sin(angle-dir*2*Math.PI/Q*3/8 - (dir-1)*(y-1)*Math.PI/Q) + 7*Math.sin(angle+3*Math.PI/4));
+        ctx.stroke();
+      }
+    }
+
+    function updateStatus() {
+      const Q = normalizeValue(QInput, 1);
+      const p = normalizeValue(pInput, 2, true);
+      let m = normalizeValue(mInput, 2);
+      const y = normalizeValue(yInput, 1);
+      
+      // Constrain m to be at most Q/2
+      const maxM = Math.floor(Q / 2);
+      if (m > maxM) {
+        m = maxM;
+        mInput.value = m;
+      }
+      
+      const t = gcd(Q, p / 2);
+      const q = Q / m / t;
+      const a = (2 * Math.PI / Q) * gcd(Q, p / 2);
+      const sinA2 = Math.sin(a / 2);
+      const sinA4 = Math.sin(a / 4);
+      const sinAQ4 = Math.sin((a * q) / 4);
+      const kd = ((Q / m/t) % 2 === 0)
+        ? (Math.abs(sinA2) < 1e-12 ? 0 : sinAQ4 / sinA2 * 2 / q)
+        : (Math.abs(sinA4) < 1e-12 ? 0 : sinAQ4 / sinA4 / q);
+      const kp = Math.sin(Math.PI * p * y / Q / 2);
+      const kwf = kp * kd;
+
+      kpValue.innerHTML = `k<sub>p</sub> = ${formatNumber(kp)}`;
+      kdValue.innerHTML = `k<sub>d</sub> = ${formatNumber(kd)}`;
+      kwfValue.innerHTML = `k<sub>wf</sub> = ${formatNumber(kwf)}`;
+
+      if (Q % m !== 0 || Math.floor(Q / m) <= 1) {
+        showError('Incorrect number of phases and slots. (Q must be divisible by m)', 'error');
+      } else if (Q % (m * t) !== 0) {
+        showError('Cannot create the rotating magnetic field for the specified pole.', 'warning');
+      } else if (y >= Q / 2) {
+        showError('Coil pitch is too large.', 'orange');
+      } else if (Q/m % 2 == 1 && Q % 2 == 0) {
+        showError('Unbalanced winding.', 'orange');
+      }
+      else {
+        showSuccess();
+      }
+
+      // Update canvas
+      drawStarSlots(Q, p, m);
+      drawSlotWinding(Q, p, m, y);
+    }
+
+    [QInput, pInput, mInput, yInput].forEach((input) => {
+      input.addEventListener('input', updateStatus);
+    });
+
+    updateStatus();
+  </script>
+</body>
+</html>
