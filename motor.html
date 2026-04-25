@@ -447,8 +447,9 @@
         Math.floor(Q / m / gcd(Q, (p / 2))) % 2 == 0 ? pos += 1/(Q / gcd(Q, (p / 2)))/2 : pos += 1/(Q / gcd(Q, (p / 2)))/4;
         pos = 2 * (pos % 1);
         let dir = 0;
-        pos > 1 ? dir = -1 : dir = 1;
         whatp = Math.floor(pos/(1/m));
+        pos > 1 ? dir = -1 : dir = 1;
+        (whatp%m) %2 == 1 ? dir *= -1 : dir *= 1;
         ctx.beginPath();
         ctx.moveTo(centerX + (windingRadius) * Math.cos(angle+2*Math.PI/Q*3/8 + (y-1)*2*Math.PI/Q), centerY + (windingRadius) * Math.sin(angle+2*Math.PI/Q*3/8+ (y-1)*2*Math.PI/Q));
         ctx.lineTo(centerX + (windingRadius) * Math.cos(angle-2*Math.PI/Q*3/8), centerY + (windingRadius) * Math.sin(angle-2*Math.PI/Q*3/8));
